@@ -58,12 +58,15 @@ def guard_scores(texts, window=512, overlap=64):
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
     tok = AutoTokenizer.from_pretrained(GUARD)
     model = AutoModelForSequenceClassification.from_pretrained(GUARD).eval()
-    size = window - tok.num_special_tokens_to_add()
+    # DeBERTa: [CLS] texto [SEP]. Montado a mao porque o transformers 5 removeu build_inputs_with_special_tokens.
+    cls, sep = tok.cls_token_id, tok.sep_token_id
+    assert tok("a")["input_ids"][0] == cls and tok("a")["input_ids"][-1] == sep
+    size = window - 2
     chunks, owner = [], []
     for i, text in enumerate(texts):
         ids = tok(text, add_special_tokens=False)["input_ids"]
         for start in range(0, max(len(ids) - overlap, 1), size - overlap):
-            chunks.append(tok.build_inputs_with_special_tokens(ids[start:start + size]))
+            chunks.append([cls, *ids[start:start + size], sep])
             owner.append(i)
     assert max(map(len, chunks)) <= window and set(owner) == set(range(len(texts)))
     scores = [0.0] * len(texts)
