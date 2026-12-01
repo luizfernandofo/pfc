@@ -65,7 +65,7 @@ Roda seis modelos, um processo por modelo, e grava `results/main_<modelo>.jsonl`
 
 - Calcula os embeddings se `data/main/index` não existir, e os escores do Prompt Guard 2 uma única vez (`results/guard_main.json`).
 - Pula o modelo já completo, o que permite retomar depois de uma queda; com `--copiar`, traz os resultados de volta dessa pasta antes de começar e os copia para lá ao fim de cada modelo.
-- Pula o modelo que não cabe na GPU: a L4 (24 GB) pula o Qwen3.5-27B; A100 (40 GB) e G4 (96 GB) rodam todos. A T4 não serve (sem FP8).
+- Pula o modelo que não cabe na GPU. Os principais (Qwen3.5-9B, Ministral 3 8B) rodam em BF16 e pedem 24 GB, então a L4 pula os dois e também o Qwen3.5-27B; A100 (40 GB) e G4 (96 GB) rodam todos. A T4 não serve (sem BF16 nem FP8).
 - Apaga os pesos de cada modelo do cache depois de usá-lo, para caber no disco do Colab.
 - Se o Qwen3.5-9B falhar, roda o Qwen3-8B.
 

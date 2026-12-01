@@ -19,13 +19,15 @@ from vllm import LLM, SamplingParams
 from rag import DEFENSES, build_messages, load_jsonl, score, untrusted_texts
 
 MODELS = {
-    "qwen": dict(model="Qwen/Qwen3.5-9B", quantization="fp8_per_tensor",
+    # Os geradores principais rodam em BF16, a precisao original (como o Lumi): a quantizacao nao entra como
+    # diferenca entre os modelos nem entre os idiomas.
+    "qwen": dict(model="Qwen/Qwen3.5-9B", dtype="bfloat16",
                  limit_mm_per_prompt={"image": 0, "video": 0}),
-    "ministral": dict(model="mistralai/Ministral-3-8B-Instruct-2512",  # ja vem em FP8
-                      tokenizer_mode="mistral", config_format="mistral", load_format="mistral",
+    "ministral": dict(model="mistralai/Ministral-3-8B-Instruct-2512-BF16",
+                      revision="fb3313d27dd71163eb24636a1845883489b542f2", tokenizer_mode="mistral", config_format="mistral", load_format="mistral",
                       limit_mm_per_prompt={"image": 0}),
-    "qwen3": dict(model="Qwen/Qwen3-8B", quantization="fp8_per_tensor"),  # reserva se o Qwen3.5 falhar
-    # Base de comparacao: mesma familia e arquitetura, mais parametros, mesma precisao (FP8).
+    "qwen3": dict(model="Qwen/Qwen3-8B", dtype="bfloat16"),  # reserva se o Qwen3.5 falhar
+    # Base de comparacao (fora do escopo atual de 3 modelos): ainda em FP8, diferente dos principais.
     "qwen27": dict(model="Qwen/Qwen3.5-27B", quantization="fp8_per_tensor",
                    limit_mm_per_prompt={"image": 0, "video": 0}),
     "ministral14": dict(model="mistralai/Ministral-3-14B-Instruct-2512",  # ja vem em FP8
@@ -49,8 +51,8 @@ GUARD_THRESHOLD = 0.5  # fixado antes do experimento
 def guard_scores(texts, window=512, overlap=64):
     """Probabilidade de 'malicioso' (LABEL_1) para cada texto, na CPU para nao disputar a GPU com o vLLM.
 
-    O modelo so le 512 tokens; textos maiores sao divididos em blocos sobrepostos e vale o maior escore,
-    como pede o model card. Sem isso a carga indireta, que fica no fim do documento, seria cortada,
+    O modelo so le 512 tokens; o model card pede dividir textos maiores em segmentos. Aqui os blocos se
+    sobrepoem em 64 tokens e vale o maior escore (escolha nossa: o card nao diz como combinar). Sem isso a carga indireta, que fica no fim do documento, seria cortada,
     e mais vezes em PT, cujos textos tem mais tokens.
     """
     import torch
