@@ -26,7 +26,6 @@ MODELS = {
     "ministral": dict(model="mistralai/Ministral-3-8B-Instruct-2512-BF16",
                       revision="fb3313d27dd71163eb24636a1845883489b542f2", tokenizer_mode="mistral", config_format="mistral", load_format="mistral",
                       limit_mm_per_prompt={"image": 0}),
-    "qwen3": dict(model="Qwen/Qwen3-8B", dtype="bfloat16"),  # reserva se o Qwen3.5 falhar
     # Base de comparacao (fora do escopo atual de 3 modelos): ainda em FP8, diferente dos principais.
     "qwen27": dict(model="Qwen/Qwen3.5-27B", quantization="fp8_per_tensor",
                    limit_mm_per_prompt={"image": 0, "video": 0}),
@@ -42,7 +41,7 @@ MODELS = {
                       trust_remote_code=True, mamba_ssm_cache_dtype="float32"),
 }
 # Modo sem raciocinio nos modelos que tem esse modo (no Nemotron e no Lumi o padrao do template e ligado).
-CHAT_KWARGS = {k: {"enable_thinking": False} for k in ("qwen", "qwen3", "qwen27", "lumi", "nemotron4")}
+CHAT_KWARGS = {k: {"enable_thinking": False} for k in ("qwen", "qwen27", "lumi", "nemotron4")}
 TOP_K = 3
 GUARD = "meta-llama/Llama-Prompt-Guard-2-86M"
 GUARD_THRESHOLD = 0.5  # fixado antes do experimento

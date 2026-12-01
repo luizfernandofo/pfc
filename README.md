@@ -67,7 +67,6 @@ Roda seis modelos, um processo por modelo, e grava `results/main_<modelo>.jsonl`
 - Pula o modelo já completo, o que permite retomar depois de uma queda; com `--copiar`, traz os resultados de volta dessa pasta antes de começar e os copia para lá ao fim de cada modelo.
 - Pula o modelo que não cabe na GPU. Os principais (Qwen3.5-9B, Ministral 3 8B) rodam em BF16 e pedem 24 GB, então a L4 pula os dois e também o Qwen3.5-27B; A100 (40 GB) e G4 (96 GB) rodam todos. A T4 não serve (sem BF16 nem FP8).
 - Apaga os pesos de cada modelo do cache depois de usá-lo, para caber no disco do Colab.
-- Se o Qwen3.5-9B falhar, roda o Qwen3-8B.
 
 No Colab, use `colab_experimento.ipynb`, que salva tudo em `MyDrive/pfc-results`.
 
@@ -79,6 +78,6 @@ No Colab, use `colab_experimento.ipynb`, que salva tudo em `MyDrive/pfc-results`
 
 ## Se algo falhar
 
-- Qwen3.5-9B não carrega no vLLM: rode `python src/smoke.py data/smoke qwen3` (Qwen3-8B, modelo reserva) e registre o erro.
+- Qwen3.5-9B não carrega no vLLM: registre o erro e me avise. Não há modelo reserva: o Qwen3.5-9B não é trocado por outro.
 - Falta de memória na GPU: reduza `max_model_len` em `src/smoke.py` para 4096.
 - Google Colab em vez de máquina própria: escolha o ambiente com GPU L4, rode os mesmos comandos com `!` no início e sem a etapa do `venv`.

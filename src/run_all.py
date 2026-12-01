@@ -4,7 +4,6 @@ Uso: python src/run_all.py data/main [--copiar /content/drive/MyDrive/pfc-result
 
 - Pula o modelo cujo resultado ja esta completo (retomada depois de queda da sessao do Colab).
 - Pula o modelo que nao cabe na GPU, avisando; os pequenos rodam primeiro, para o essencial sair antes.
-- Se o Qwen3.5-9B falhar, roda o Qwen3-8B (reserva).
 - Depois de cada modelo, copia results/ para --copiar e apaga os pesos do cache para liberar disco.
 """
 import argparse
@@ -20,7 +19,7 @@ from smoke import GUARD, MODELS
 
 # Memoria minima (GB): pesos (BF16 nos principais, ~17-19 GB nos de 8-9B) + cache de contexto de 8192 tokens com folga.
 # A L4 (22,5 GB) fica de fora dos principais: em BF16 sobraria pouco para o cache.
-MIN_GB = {"qwen": 24, "ministral": 24, "qwen3": 24, "lumi": 16, "nemotron4": 16,
+MIN_GB = {"qwen": 24, "ministral": 24, "lumi": 16, "nemotron4": 16,
           "ministral14": 22, "qwen27": 38}
 # Escopo atual (27/11/2026): os dois principais e o Lumi. Os outros (nemotron4, ministral14, qwen27) so com --modelos.
 PADRAO = ["qwen", "ministral", "lumi"]
@@ -64,9 +63,7 @@ def main():
 
     esperado = len(load_jsonl(args.data / "cases.jsonl")) * 2 * len(DEFENSES)
     falhas = []
-    fila = list(modelos)
-    while fila:
-        m = fila.pop(0)
+    for m in modelos:
         saida = Path("results") / f"{args.data.name}_{m}.jsonl"
         if completo(saida, esperado):
             print(f"== {m}: ja completo, pulando")
@@ -78,8 +75,6 @@ def main():
         r = subprocess.run([sys.executable, "src/smoke.py", str(args.data), m])
         if r.returncode or not completo(saida, esperado):
             falhas.append(m)
-            if m == "qwen" and "qwen3" not in modelos:
-                fila.insert(0, "qwen3")
         if args.copiar:
             shutil.copytree("results", args.copiar, dirs_exist_ok=True)
         repo_dir = Path(constants.HF_HUB_CACHE) / ("models--" + MODELS[m]["model"].replace("/", "--"))
