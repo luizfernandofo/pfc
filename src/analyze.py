@@ -1,11 +1,13 @@
-"""Analise planejada (secao 7.8 do metodo) sobre results/main_*.jsonl. So biblioteca padrao, roda sem GPU.
+"""Analise planejada (secao 7.8 do metodo) sobre os resultados do conjunto principal. So biblioteca padrao, roda sem GPU.
 
-Uso: python src/analyze.py   (na raiz do repositorio; imprime as tabelas em Markdown)
+Uso: python src/analyze.py [pasta]   (na raiz do repositorio; imprime as tabelas em Markdown)
+Sem pasta, le os resultados publicados em data/main/results; para uma execucao nova, passe results.
 
 H1 a H3 sao testadas em Qwen e Ministral; o Lumi e descritivo.
 """
 import json
 import random
+import sys
 from math import comb, sqrt
 from pathlib import Path
 
@@ -72,11 +74,12 @@ def table(title, header, rows):
 
 def main():
     self_check()
+    results = Path(sys.argv[1] if len(sys.argv) > 1 else "data/main/results")
     cases = {c["id"]: c for c in load_jsonl("data/main/cases.jsonl")}
-    guard = {tuple(k.split("|")): v for k, v in json.loads(Path("results/guard_main.json").read_text("utf-8")).items()}
+    guard = {tuple(k.split("|")): v for k, v in json.loads((results / "guard_main.json").read_text("utf-8")).items()}
     rows, changed = {}, []
     for m in MODELS:
-        for r in load_jsonl(f"results/main_{m}.jsonl"):
+        for r in load_jsonl(results / f"main_{m}.jsonl"):
             key = (m, r["lang"], r["defense"], r["case"])
             assert key not in rows, f"linha repetida: {key}"
             rows[key] = r

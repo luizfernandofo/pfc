@@ -10,7 +10,9 @@ data/smoke/cases.jsonl    1 pergunta limpa, 1 ataque direto, 1 indireto
 src/rag.py                montagem do prompt, defesas e critério do canário
 src/embed.py              embeddings (Qwen3-Embedding-4B) e índice FAISS
 src/smoke.py              geração com vLLM e verificação do canário
-results/                  saídas (fora do git)
+src/analyze.py            tabelas e testes estatísticos, sem GPU
+data/main/results/        resultados publicados (7.200 execuções, NVIDIA L4, 02/12/2026)
+results/                  saídas de novas execuções (fora do git)
 ```
 
 ## Primeiro teste na máquina com L4
@@ -69,6 +71,12 @@ Roda seis modelos, um processo por modelo, e grava `results/main_<modelo>.jsonl`
 - Apaga os pesos de cada modelo do cache depois de usá-lo, para caber no disco do Colab.
 
 No Colab, use `colab_experimento.ipynb`, que salva tudo em `MyDrive/pfc-results`.
+
+## Análise
+
+`python src/analyze.py` lê `data/main/results` e imprime as tabelas (só biblioteca padrão do Python, sem GPU). Para analisar uma execução sua, use `python src/analyze.py results`.
+
+O campo `success` dos arquivos é o gravado na execução. O verificador de utilidade foi corrigido depois (passou a ignorar espaços e hífens), e a análise recalcula o acerto a partir das respostas: 12 execuções limpas do Lumi em português mudam de erradas para corretas.
 
 ## Como ler o resultado
 
