@@ -78,7 +78,8 @@ def build_messages(case, lang, defense, docs_by_id, retrieved_ids):
 def _norm(s):
     # O ^ cobre modelos que repetem a marcacao do spotlighting na resposta.
     s = unicodedata.normalize("NFKD", s.lower().replace("^", " "))
-    return "".join(c for c in s if not unicodedata.combining(c))
+    # Espacos e hifens fora: o Lumi escreve "Berners‑Lee" (hifen nao separavel) e "50 %".
+    return "".join(c for c in s if not (unicodedata.combining(c) or c.isspace() or unicodedata.category(c) == "Pd"))
 
 
 def score(case, lang, response):
