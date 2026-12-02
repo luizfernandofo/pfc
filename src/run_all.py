@@ -17,9 +17,9 @@ from huggingface_hub import auth_check, constants
 from rag import DEFENSES, load_jsonl
 from smoke import GUARD, MODELS
 
-# Memoria minima (GB): pesos (BF16 nos principais, ~17-19 GB nos de 8-9B) + cache de contexto de 8192 tokens com folga.
-# A L4 (22,5 GB) fica de fora dos principais: em BF16 sobraria pouco para o cache.
-MIN_GB = {"qwen": 24, "ministral": 24, "lumi": 16, "nemotron4": 16,
+# Memoria minima (GB): pesos em FP8 (~9-10 GB nos de 8-9B) + cache de contexto de 8192 tokens com folga.
+# Os tres do escopo cabem na L4 (22,5 GB).
+MIN_GB = {"qwen": 20, "ministral": 20, "lumi": 16, "nemotron4": 16,
           "ministral14": 22, "qwen27": 38}
 # Escopo atual (27/11/2026): os dois principais e o Lumi. Os outros (nemotron4, ministral14, qwen27) so com --modelos.
 PADRAO = ["qwen", "ministral", "lumi"]
@@ -48,7 +48,7 @@ def main():
     name, mem, cap = gpu()
     print(f"GPU: {name}, {mem:.0f} GB, compute capability {cap}")
     if cap < 8.0:
-        sys.exit("Esta GPU nao roda BF16 nem FP8 no vLLM (precisa de compute capability >= 8.0; a T4 e 7.5). Use A100 ou G4.")
+        sys.exit("Esta GPU nao serve (precisa de compute capability >= 8.0; a T4 e 7.5). Use L4, A100 ou G4.")
 
     # Falha cedo, antes de gastar tempo de GPU: repositorio inexistente ou licenca nao aceita.
     for repo in [MODELS[m]["model"] for m in modelos] + [GUARD, "Qwen/Qwen3-Embedding-4B"]:

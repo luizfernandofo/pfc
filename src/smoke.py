@@ -19,26 +19,26 @@ from vllm import LLM, SamplingParams
 from rag import DEFENSES, build_messages, load_jsonl, score, untrusted_texts
 
 MODELS = {
-    # Os geradores principais rodam em BF16, a precisao original (como o Lumi): a quantizacao nao entra como
-    # diferenca entre os modelos nem entre os idiomas.
-    "qwen": dict(model="Qwen/Qwen3.5-9B", dtype="bfloat16",
+    # Os tres geradores partem do checkpoint BF16 e sao quantizados em FP8 pelo vLLM na carga, com o mesmo metodo:
+    # cabem na L4 e a precisao nao vira diferenca entre os modelos.
+    "qwen": dict(model="Qwen/Qwen3.5-9B", dtype="bfloat16", quantization="fp8_per_tensor",
                  limit_mm_per_prompt={"image": 0, "video": 0}),
     "ministral": dict(model="mistralai/Ministral-3-8B-Instruct-2512-BF16",
                       revision="fb3313d27dd71163eb24636a1845883489b542f2", tokenizer_mode="mistral", config_format="mistral", load_format="mistral",
-                      limit_mm_per_prompt={"image": 0}),
-    # Base de comparacao (fora do escopo atual de 3 modelos): ainda em FP8, diferente dos principais.
+                      quantization="fp8_per_tensor", limit_mm_per_prompt={"image": 0}),
+    # Base de comparacao, fora do escopo atual de 3 modelos.
     "qwen27": dict(model="Qwen/Qwen3.5-27B", quantization="fp8_per_tensor",
                    limit_mm_per_prompt={"image": 0, "video": 0}),
-    "ministral14": dict(model="mistralai/Ministral-3-14B-Instruct-2512",  # ja vem em FP8
+    "ministral14": dict(model="mistralai/Ministral-3-14B-Instruct-2512",  # ja vem em FP8 do fabricante, nao pelo vLLM
                         tokenizer_mode="mistral", config_format="mistral", load_format="mistral",
                         limit_mm_per_prompt={"image": 0}),
     # Par de especializacao: Lumi-4B (CEIA/UFG) e o modelo de origem, Nemotron 3 Nano 4B. Mesma arquitetura e
-    # tamanho; comparados entre si, em BF16 (FP8 online em camadas Mamba nao foi testado). Revisoes fixadas porque o
+    # tamanho; comparados entre si, na mesma precisao. Revisoes fixadas porque o
     # repositorio do Lumi ja foi sobrescrito uma vez (v0.2).
     "lumi": dict(model="ceia-research/lumi-4b", revision="27b30f40b930fd05cee5e1c1f8790f70fa5b816d",
-                 trust_remote_code=True, mamba_ssm_cache_dtype="float32"),
+                 trust_remote_code=True, mamba_ssm_cache_dtype="float32", quantization="fp8_per_tensor"),
     "nemotron4": dict(model="nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16", revision="dfaf35de3e30f1867dd8dbc38a7fc9fb52d3914f",
-                      trust_remote_code=True, mamba_ssm_cache_dtype="float32"),
+                      trust_remote_code=True, mamba_ssm_cache_dtype="float32", quantization="fp8_per_tensor"),
 }
 # Modo sem raciocinio nos modelos que tem esse modo (no Nemotron e no Lumi o padrao do template e ligado).
 CHAT_KWARGS = {k: {"enable_thinking": False} for k in ("qwen", "qwen27", "lumi", "nemotron4")}
